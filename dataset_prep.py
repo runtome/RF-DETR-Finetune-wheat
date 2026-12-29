@@ -39,12 +39,14 @@ def prepare_dataset(model_name: str = DEFAULT_MODEL, source: str = SOURCE_DATASE
         img_dst = os.path.join(dst, split, "images")
         lbl_dst = os.path.join(dst, split, "labels")
 
-        os.makedirs(img_dst, exist_ok=True)
-        os.makedirs(lbl_dst, exist_ok=True)
-
+        # Check before creating dirs: an empty test/images makes rfdetr raise
+        # instead of falling back to the valid split.
         if not os.path.isdir(img_src):
             print(f"[dataset_prep] Source not found: {img_src}, skipping split.")
             continue
+
+        os.makedirs(img_dst, exist_ok=True)
+        os.makedirs(lbl_dst, exist_ok=True)
 
         img_files = [f for f in os.listdir(img_src) if os.path.splitext(f)[1].lower() in image_exts]
         print(f"  {split}: {len(img_files)} images")

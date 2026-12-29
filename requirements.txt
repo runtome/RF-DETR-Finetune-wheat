@@ -1,4 +1,4 @@
-rfdetr
+rfdetr[train,loggers]
 supervision
 opencv-python
 matplotlib

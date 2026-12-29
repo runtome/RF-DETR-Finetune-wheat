@@ -78,6 +78,7 @@ def main():
 
     inf_argv = [
         "--validate", args.validate,
+        "--model-name", args.model,
         "--threshold", str(args.threshold),
         "--iou-threshold", str(args.iou_threshold),
         "--source", args.source,

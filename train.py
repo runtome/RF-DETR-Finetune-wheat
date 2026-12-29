@@ -192,6 +192,14 @@ def train_main(args=None):
             # RF-DETR has params not active in every forward pass — required for multi-GPU DDP
             train_kwargs["strategy"] = "ddp_find_unused_parameters_true"
 
+        # Newer rfdetr (>=1.14) dropped `gradient_checkpointing` from TrainConfig.
+        cfg_cls = getattr(model, "_train_config_class", None)
+        fields = getattr(cfg_cls, "model_fields", None)
+        if fields is not None and "gradient_checkpointing" not in fields:
+            train_kwargs.pop("gradient_checkpointing", None)
+            if is_original:
+                print("[train] rfdetr has no 'gradient_checkpointing' option; ignoring it.")
+
         model.train(**train_kwargs)
 
         # ── Post-training ─────────────────────────────────────────────────────

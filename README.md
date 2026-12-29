@@ -1,3 +1,45 @@
+# RF-DETR Finetune — Wheat Head
+
+Fork of [runtome/RF-DETR-Finetune](https://github.com/runtome/RF-DETR-Finetune) adapted to the Kaggle competition
+[wheat-head-for-superai-3](https://www.kaggle.com/competitions/wheat-head-for-superai-3): count wheat heads per image
+(`ID,number`). Data: 4,558 labelled 512×512 PNGs (Pascal VOC XML, one class `wheat`, ~42 boxes/image), 1,954 test images.
+
+## Quick Start — Kaggle notebook
+
+Import `rf-detr-wheat-kaggle.ipynb` (File → Import Notebook), *Add Input* → the competition, GPU T4, Internet on, Run All.
+Or manually:
+
+```python
+%cd /kaggle/working
+!git clone https://github.com/runtome/RF-DETR-Finetune-wheat.git
+%cd RF-DETR-Finetune-wheat
+!pip install -q -r requirements.txt
+!python wheat_prep.py                       # VOC XML → YOLO, 90/10 train/valid split
+!python main.py --dataset-dir /kaggle/working/wheat_yolo --model rfdetr-small --epochs 20
+!python count_submission.py                 # tune threshold on valid (count MAE) → /kaggle/working/submission.csv
+```
+
+## Quick Start — Google Colab (`colab` CLI)
+
+```bash
+./run_wheat.sh start [--epochs 20]   # GPU VM, upload code + kaggle.json, prep data, train in background
+./run_wheat.sh status                # tail log
+./run_wheat.sh fetch                 # download outputs + submission.csv
+./run_wheat.sh stop                  # release VM
+```
+
+Paths switch automatically: `/kaggle/working` on Kaggle, `/content` on Colab (`utils/config.py`).
+
+| Wheat-specific file | Purpose |
+|---|---|
+| `wheat_prep.py` | Finds the competition data in `/kaggle/input` (or downloads it with kagglehub) and writes `wheat_yolo/{train,valid}` + `kaggle_test/` |
+| `count_submission.py` | Predicts once on valid, picks the confidence threshold with lowest count MAE, writes `submission.csv` |
+| `run_wheat.sh` | Colab driver |
+
+Also fixed for rfdetr ≥ 1.14: `rfdetr[train,loggers]` requirement, `gradient_checkpointing` dropped when unsupported, no empty `test/` split.
+
+---
+
 # RF-DETR Finetune
 
 Fine-tune [RF-DETR](https://github.com/roboflow/rf-detr) object detection models on custom datasets in Kaggle notebooks.

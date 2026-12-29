@@ -27,3 +27,7 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Colab run logs
+logs/
+outputs_colab/
