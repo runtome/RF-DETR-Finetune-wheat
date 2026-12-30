@@ -73,6 +73,17 @@ def main():
 
     trial = train_main(train_argv)
 
+    # Multi-GPU (DDP): Lightning re-runs this script once per extra GPU, and the
+    # NCCL process group stays open after training. Close it, and let only
+    # rank 0 run the single-process evaluation below (otherwise torchmetrics
+    # tries to sync CPU tensors over NCCL and crashes).
+    import torch.distributed as dist
+    if dist.is_available() and dist.is_initialized():
+        rank = dist.get_rank()
+        dist.destroy_process_group()
+        if rank != 0:
+            return
+
     # Step 3: Inference / Evaluation
     from inference import run_inference
 

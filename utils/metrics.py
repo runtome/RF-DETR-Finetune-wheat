@@ -203,7 +203,8 @@ def compute_map_metrics(preds_tm: list, targets_tm: list, class_names: List[str]
         print("[WARN] torchmetrics not available — mAP metrics skipped.")
         return None
 
-    metric = MeanAveragePrecision(class_metrics=True, iou_type="bbox")
+    # sync_on_compute=False: evaluation runs in one process; never all-gather across DDP ranks.
+    metric = MeanAveragePrecision(class_metrics=True, iou_type="bbox", sync_on_compute=False)
     metric.update(preds_tm, targets_tm)
     result = metric.compute()
 
